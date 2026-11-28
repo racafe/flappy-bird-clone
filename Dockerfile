@@ -10,6 +10,9 @@ COPY . .
 RUN npm run build
 
 FROM nginx:1.31-alpine
+# The nginx image is rebuilt less often than Alpine publishes fixes: take the patched system
+# packages (libxml2, zlib, libexpat...) from the Alpine repository. A no-op once the base has them.
+RUN apk upgrade --no-cache
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/index.html /src/styles.css /src/favicon.svg /usr/share/nginx/html/
 COPY --from=build /src/dist /usr/share/nginx/html/dist
